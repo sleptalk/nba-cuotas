@@ -1,0 +1,40 @@
+name: Cuotas NBA
+
+on:
+  schedule:
+    - cron: "7 14 * * *"    # ~11:07 hora de Chile en verano (UTC-3)
+    - cron: "47 18 * * *"   # ~15:47 hora de Chile, después del reporte de lesiones de las 15:30
+  workflow_dispatch:        # botón "Run workflow" para correrlo a mano
+  push:
+    branches: [main]
+    paths:                  # corre una vez cuando se cambia el robot (para probarlo)
+      - descargar.py
+      - .github/workflows/cuotas.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cuotas
+  cancel-in-progress: false
+
+jobs:
+  bajar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar y cifrar cuotas
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python3 descargar.py
+
+      - name: Guardar en el repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cuotas
+          git commit -q -m "Cuotas $(date -u +%F_%H%M) UTC" || { echo "Sin cambios"; exit 0; }
+          git pull -q --rebase
+          git push -q
