@@ -10,6 +10,7 @@ on:
     paths:                  # corre una vez cuando se cambia el robot (para probarlo)
       - descargar.py
       - .github/workflows/cuotas.yml
+      - ejecutar.txt          # cambiar este archivo = correr el robot a mano desde Claude
 
 permissions:
   contents: write
